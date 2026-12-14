@@ -107,7 +107,12 @@ private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
     · intro i
       change (copies i).toSubgraph.edgeSet.ncard = i.val + 1
       rw [D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.copy_edgeCount]
-      simpa only [Nat.card_coe_set_eq, index, Fin.val_cast] using hsize (index i)
+      have hIndexVal : (index i).val = i.val := rfl
+      calc
+        (link (index i)).edgeSet.ncard = Nat.card (link (index i)).edgeSet :=
+          (Nat.card_coe_set_eq _).symm
+        _ = (index i).val + 1 := hsize (index i)
+        _ = i.val + 1 := congrArg (fun k : Nat => k + 1) hIndexVal
     · intro i
       obtain ⟨b, hb⟩ := hmono (index i)
       refine ⟨b, ?_⟩
