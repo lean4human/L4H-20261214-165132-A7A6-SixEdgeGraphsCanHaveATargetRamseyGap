@@ -3,13 +3,14 @@ import Target
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
 
 private def yoshidaGraphOfColor {n : Nat} (color : Sym2 (Fin n) → Bool) : SimpleGraph (Fin n) where
-  Adj x y := x ≠ y ∧ color (Sym2.mk (x, y)) = true
+  Adj x y := x ≠ y ∧ color (Sym2.mk x y) = true
   symm := by
+    constructor
     intro x y h
-    have hPair : Sym2.mk (y, x) = Sym2.mk (x, y) :=
-      Sym2.eq.mpr (Sym2.rel_iff.mpr (Or.inr ⟨rfl, rfl⟩))
+    have hPair : Sym2.mk y x = Sym2.mk x y := Sym2.eq_swap
     exact ⟨h.1.symm, hPair.symm ▸ h.2⟩
   loopless := by
+    constructor
     intro x h
     exact h.1 rfl
 
@@ -17,14 +18,14 @@ private def yoshidaGraphOfColor {n : Nat} (color : Sym2 (Fin n) → Bool) : Simp
 private theorem yoshidaColorGraph_adj {n : Nat} (color : Sym2 (Fin n) → Bool)
     (b : Bool) {x y : Fin n} (hne : x ≠ y) :
     (if b then yoshidaGraphOfColor color else (yoshidaGraphOfColor color)ᶜ).Adj x y ↔
-      color (Sym2.mk (x, y)) = b := by
+      color (Sym2.mk x y) = b := by
   cases b with
   | false =>
-    change (x ≠ y ∧ ¬ (x ≠ y ∧ color (Sym2.mk (x, y)) = true)) ↔
-      color (Sym2.mk (x, y)) = false
-    cases color (Sym2.mk (x, y)) <;> simp [hne]
+    change (x ≠ y ∧ ¬ (x ≠ y ∧ color (Sym2.mk x y) = true)) ↔
+      color (Sym2.mk x y) = false
+    cases color (Sym2.mk x y) <;> simp [hne]
   | true =>
-    change (x ≠ y ∧ color (Sym2.mk (x, y)) = true) ↔ color (Sym2.mk (x, y)) = true
+    change (x ≠ y ∧ color (Sym2.mk x y) = true) ↔ color (Sym2.mk x y) = true
     exact ⟨And.right, fun h => ⟨hne, h⟩⟩
 
 private theorem yoshidaExistsColorOfGraph {n : Nat} (R : SimpleGraph (Fin n)) :
@@ -32,11 +33,11 @@ private theorem yoshidaExistsColorOfGraph {n : Nat} (R : SimpleGraph (Fin n)) :
   classical
   refine ⟨fun e => if e ∈ R.edgeSet then true else false, ?_⟩
   ext x y
-  change (x ≠ y ∧ (if Sym2.mk (x, y) ∈ R.edgeSet then true else false) = true) ↔ R.Adj x y
+  change (x ≠ y ∧ (if Sym2.mk x y ∈ R.edgeSet then true else false) = true) ↔ R.Adj x y
   by_cases h : R.Adj x y
-  · have hmem : Sym2.mk (x, y) ∈ R.edgeSet := h
+  · have hmem : Sym2.mk x y ∈ R.edgeSet := h
     simp [hmem, h, h.ne]
-  · have hmem : Sym2.mk (x, y) ∉ R.edgeSet := h
+  · have hmem : Sym2.mk x y ∉ R.edgeSet := h
     simp [hmem, h]
 
 private def yoshidaCopyOfEmbedding {U V : Type} {G : SimpleGraph U} {H : SimpleGraph V}
@@ -87,8 +88,8 @@ private theorem yoshidaSubgraphCoeEdgeCount {V : Type} {H : SimpleGraph V} (L : 
       obtain ⟨x, y⟩ := e
       have hxy : L.Adj x y := he
       let u : L.verts := ⟨x, L.edge_vert hxy⟩
-      let v : L.verts := ⟨y, L.edge_vert (L.symm hxy)⟩
-      exact ⟨Sym2.mk (u, v), hxy, rfl⟩
+      let v : L.verts := ⟨y, L.edge_vert (L.adj_symm hxy)⟩
+      exact ⟨Sym2.mk u v, hxy, rfl⟩
   rw [Nat.card_coe_set_eq, ← himage, Set.ncard_image_of_injective _ (Sym2.map.injective hinj)]
 
 private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
@@ -106,7 +107,7 @@ private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
     · intro i
       change (copies i).toSubgraph.edgeSet.ncard = i.val + 1
       rw [D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.copy_edgeCount]
-      simpa only [Nat.card_coe_set_eq] using hsize (index i)
+      simpa only [Nat.card_coe_set_eq, index, Fin.val_cast] using hsize (index i)
     · intro i
       obtain ⟨b, hb⟩ := hmono (index i)
       refine ⟨b, ?_⟩
@@ -114,7 +115,7 @@ private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
       have hne : a.val ≠ c.val := fun eq => hac.ne (Subtype.ext eq)
       cases b <;> exact (yoshidaColorGraph_adj color _ hne).mpr (hb a c hac)
     · intro i j hij
-      have hindex : index i ≠ index j := fun h => hij (Fin.ext (congrArg Fin.val h))
+      have hindex : index i ≠ index j := fun h => hij (Fin.cast_injective hlast h)
       apply Set.disjoint_left.mpr
       intro edge
       obtain ⟨x, y⟩ := edge
@@ -145,10 +146,13 @@ private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
       have hColor := hb hLink
       cases b <;> exact (yoshidaColorGraph_adj color _ hColor.ne).mp hColor
     · intro i j hij a b c d hac hbd hab hcd
-      have hindex : index i ≠ index j := fun h => hij (Fin.ext (congrArg Fin.val h))
-      have hLeft : Sym2.mk (a.val, b.val) ∈ (links (index i)).edgeSet := hab
-      have hRight : Sym2.mk (c.val, d.val) ∈ (links (index j)).edgeSet := hcd
-      rw [← hac, ← hbd] at hRight
+      have hindex : index i ≠ index j := fun h => hij (Fin.cast_injective hlength.symm h)
+      let edge : Sym2 (Fin n) := Sym2.mk a.val b.val
+      have hLeft : edge ∈ (links (index i)).edgeSet := hab
+      have hRight : edge ∈ (links (index j)).edgeSet := by
+        change (links (index j)).Adj a.val b.val
+        rw [hac, hbd]
+        exact hcd
       exact Set.disjoint_left.mp (hdis (index i) (index j) hindex) hLeft hRight
     · intro i j hij
       obtain ⟨f⟩ := hsub (index i) (index j) hij.symm
