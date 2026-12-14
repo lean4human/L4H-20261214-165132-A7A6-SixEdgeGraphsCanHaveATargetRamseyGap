@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261214-165132-A7A6-SixEdgeGraphsCanHaveATargetRamseyGap",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0",
+      "source": {
+        "revision": "046089968a29ac7e0f7d753a63251fc7e93f22ce",
+        "path": "README.md",
+        "sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
+        "authors": [
+          "Naoki Yoshida"
+        ],
+        "locator": "Page two, first paragraph after Theorem One dot Two. The definitions are on page one. 第2页定理一点二之后的第一段。定义见第1页。",
+        "prior_credit": "Yoshida proved that the bowtie is the unique counterexample on five vertices with six edges. Trureturing later classified the sixty-two eligible isomorphism classes and proved that the two forcing orders coincide in each class. Yoshida 证明蝴蝶结图是五个顶点六条边这一范围内唯一的反例。Trureturing 随后划分了本题范围内的六十二个同构类，并证明每一类的两种强制阶数相等。"
+      },
+      "reading": {
+        "en": {
+          "statement": "Does there exist a graph $G$ with no isolated vertices, exactly six edges and more than five vertices for which $\\operatorname{TR}(G)>R(G)$? The question includes both connected and disconnected graphs.",
+          "title": "Can a six-edge graph on more than five vertices have a target Ramsey gap?",
+          "value": "This asks whether the bowtie is the only counterexample at the minimum possible edge count for a strict gap."
+        },
+        "zh": {
+          "statement": "是否存在一个无孤立顶点、恰有六条边且顶点数超过五的图 $G$，使得 $\\operatorname{TR}(G)>R(G)$？连通图和非连通图均在讨论范围内。",
+          "title": "超过五个顶点的六边图能否具有目标拉姆齐数差距？",
+          "value": "本题确定在能够出现严格差距的最小边数下，蝴蝶结图是否是唯一的反例。"
+        }
+      }
+    }
+  }
 }
