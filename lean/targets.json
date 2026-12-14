@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0",
-      "source": {
-        "revision": "046089968a29ac7e0f7d753a63251fc7e93f22ce",
-        "path": "README.md",
-        "sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
-        "authors": [
-          "Naoki Yoshida"
-        ],
-        "locator": "Page two, first paragraph after Theorem One dot Two. The definitions are on page one. 第2页定理一点二之后的第一段。定义见第1页。",
-        "prior_credit": "Yoshida proved that the bowtie is the unique counterexample on five vertices with six edges. Trureturing later classified the sixty-two eligible isomorphism classes and proved that the two forcing orders coincide in each class. Yoshida 证明蝴蝶结图是五个顶点六条边这一范围内唯一的反例。Trureturing 随后划分了本题范围内的六十二个同构类，并证明每一类的两种强制阶数相等。"
-      },
       "reading": {
         "en": {
           "statement": "Does there exist a graph $G$ with no isolated vertices, exactly six edges and more than five vertices for which $\\operatorname{TR}(G)>R(G)$? The question includes both connected and disconnected graphs.",
@@ -35,7 +23,43 @@
           "title": "超过五个顶点的六边图能否具有目标拉姆齐数差距？",
           "value": "本题确定在能够出现严格差距的最小边数下，蝴蝶结图是否是唯一的反例。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "顶点数范围为六至十二。下端包含六顶点图，上端只含六条独立边组成的图。五顶点蝴蝶结是题目的来源背景。正宿主阶数的条件排除零阶，六项链的 21 条边还隐含宿主至少有七个顶点。",
+        "correspondence": {
+          "conclusion": "原题询问是否存在这样的 G 使 TR(G) > R(G)。冻结 Target 以同一个图上的两个最小正阶数及 r < t 陈述这个存在问题。",
+          "correspondence": "Fin v 容纳所有 v 顶点图的重标号，support 检测每个顶点有邻点，edgeSet 计无向边。宿主上的无序对布尔函数通过限制或补齐对角值与普通边染色对应。链的五项约束给出大小、单色、边集不交、相邻嵌入和末项同构。原文第 2 页从末项得到 TR(G) ≥ R(G)，故原文的反例等价于冻结陈述的严格差距。https://arxiv.org/pdf/2612.02508v2#page=2",
+          "definitions": "普通数是使每种红蓝边染色都有单色副本的最小正宿主阶数。目标数把副本换成一条链，依次含一条至目标边数的边，逐项单色，宿主边集两两不交，连续抽象项之间有普通子图嵌入，末项与目标同构。",
+          "hypotheses": "目标图有限、简单、无向，无孤立顶点，恰有六条边且顶点数超过五。连通图和非连通图均可作为候选。对每个候选宿主，强制条件遍历其所有红蓝边染色。",
+          "reviewer": "site-review-4fgbjbTWXEjLulfgnjFUt38cj9BUSrNUy_fVniimnkQ",
+          "scope": "冻结 README 题目区及 Target 全部定义是逐字证据。来源核对覆盖论文第二版第 1 至 2 页、登记和出版原稿。证明归功以固定 Trureturing 分类、Blueprint 和现有实施件的静态核对为据。https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/Blueprint/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.md#L23-L41",
+          "source_statement": "Naoki Yoshida 的论文第二版第 2 页定理 1.2 后第一段写道 “Part (2) leaves open whether there are six-edge counterexamples on more than five vertices.” 其上下文沿用第 1 页对无孤立顶点目标和拉姆齐链的约定。https://arxiv.org/pdf/2612.02508v2#page=1 https://arxiv.org/pdf/2612.02508v2#page=2"
+        },
+        "dependencies": "冻结 Target 使用 Mathlib 的 SimpleGraph、Sym2、Nat.card、Fin 和 IsLeast。固定 Trureturing 对 62 个同构类证明了各自的共同阈值。随附 Solution.lean 固定该提交，并把普通和目标强制谓词的两条等价作为显式参数。https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354",
+        "domains": "目标图可重标为 Fin v 上的 SimpleGraph。宿主是 Fin n 上的完全图，对边着两色。各链项以宿主顶点的子类型和其简单邻接表示，嵌入在抽象链项之间。",
+        "evidence": {
+          "audit_sha256": "02bad1bd2f9829bf6c64380c294327a3fead9c6e1772ec96902a01bf9262cfe2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5bbbf544426841852ac2915ada9d435f3c7f1d4d5c17470d88bed96ef4a4ca51"
+        },
+        "nonvacuity": "P₇ 和 6K₂ 见证连通及非连通候选域均非空。普通有限拉姆齐定理强制一个足够大的单色团，团内可在互不相交的顶点块放置目标图的逐边前缀，从而给出链。两个最小正阶数都有定义。",
+        "preparer": "site-publication-046089968a29ac7e0f7d753a63251fc7e93f22ce",
+        "reviewer": "site-review-4fgbjbTWXEjLulfgnjFUt38cj9BUSrNUy_fVniimnkQ",
+        "source_sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
+        "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0"
+      },
+      "source": {
+        "authors": [
+          "Naoki Yoshida"
+        ],
+        "locator": "Page two, first paragraph after Theorem One dot Two. The definitions are on page one. 第2页定理一点二之后的第一段。定义见第1页。",
+        "path": "README.md",
+        "prior_credit": "Yoshida proved that the bowtie is the unique counterexample on five vertices with six edges. Trureturing later classified the sixty-two eligible isomorphism classes and proved that the two forcing orders coincide in each class. Yoshida 证明蝴蝶结图是五个顶点六条边这一范围内唯一的反例。Trureturing 随后划分了本题范围内的六十二个同构类，并证明每一类的两种强制阶数相等。",
+        "revision": "046089968a29ac7e0f7d753a63251fc7e93f22ce",
+        "sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38"
+      },
+      "state": "ready",
+      "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0"
     }
   }
 }

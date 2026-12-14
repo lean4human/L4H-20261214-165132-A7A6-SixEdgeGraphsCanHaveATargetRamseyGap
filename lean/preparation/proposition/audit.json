@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "v = 5 排除蝴蝶结图，v = 6 已在范围内。握手定理给出 12 = 度数之和 ≥ v，因此 v ≤ 12 自动成立。达到 12 时每个顶点度数为一，图是六条独立边。",
+      "clause": "target-graph-domain",
+      "conclusion": "候选域恰是无孤立顶点、六条边且至少六个顶点的有限无向简单图。重标号后每个这样的图都能作为同一个存在式的 G。",
+      "definitions": "SimpleGraph 的邻接关系对称且无自环。support 由有邻点的顶点组成，等于全体顶点恰好表示无孤立顶点。edgeSet 的元素是无向边，Nat.card 每条边只计一次。",
+      "dependencies": "用 Fin、SimpleGraph.support、SimpleGraph.edgeSet 与 Nat.card 表示有限性、无孤立顶点和边数。重标号对两种强制性质的保持可分别通过复合嵌入及复合末项同构看出。",
+      "hypotheses": "5 < v、G.support = Set.univ 和 Nat.card G.edgeSet = 6 同时成立。目标图的类型与三个条件均对连通性无要求。",
+      "nonvacuity": "七顶点路径 P₇ 和六条互不相交的边 6K₂ 分别给出连通和非连通的合格候选。",
+      "quantifiers": "存在自然数 v、定义在 Fin v 上的图 G 以及同一个 G 的两个候选阈值 r、t。任取一个含 v 个顶点的有限图，都可通过顶点枚举运输到 Fin v。图同构保留顶点数、边数和支撑集，也保留两种强制性质。",
+      "scope_and_credit": "冻结 README 第 5 行和 Target 第 27 至 28 行。Yoshida 第 1 页约定所有目标图无孤立顶点，第 2 页定理 1.2 后的段落提出六边且顶点超过五的情形。https://arxiv.org/pdf/2612.02508v2#page=1 https://arxiv.org/pdf/2612.02508v2#page=2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n < v 时无顶点单射。两个颜色可以都在宿主上出现，也允许宿主为全红或全蓝。",
+      "clause": "ordinary-forcing",
+      "conclusion": "每个普通红蓝边染色都可扩展为 Lean 的函数，反过来限制到非对角对就得到普通边染色。两个方向保留单色副本，因此全称强制条件等价。",
+      "definitions": "Kₙ 的边对应 Fin n 上的非对角无序对。Sym2 让两个端点的次序无关，Bool 有两个值。对角值可任意补入染色，实际查询由 G 的无自环性和 f 的单射性保证是非对角的。",
+      "dependencies": "用 Sym2、Bool、顶点单射和 SimpleGraph.Adj。固定上游把一种颜色编码为 R 的边，另一种编码为完全图中 R 的补边，任一表示可转换成另一种。",
+      "hypotheses": "只在 G.Adj x y 成立时检查像边的颜色，单色副本按通常的子图意义理解。",
+      "nonvacuity": "把任一候选图嵌入阶数 n ≥ v 的全同色宿主即可得到该染色下的见证。全称强制最终成立由普通有限拉姆齐定理保证。",
+      "quantifiers": "固定 G 和宿主阶数 n 后，全称量化染色。对每个染色存在一个顶点单射 f 和一种颜色 b，G 的每条边在同一个 f 下都映为颜色 b。",
+      "scope_and_credit": "冻结 README 第 13 行和 Target 第 5 至 8 行。普通对角拉姆齐数的定义在 Yoshida 第 1 页。上游强制谓词和两种颜色的写法见固定定义。https://arxiv.org/pdf/2612.02508v2#page=1 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L34-L40 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L67-L74",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "本题 m = 6，六项分别用一至六条边，合计使用 21 条不同宿主边，故 n ≥ 7。不同项可以共享顶点，且可各自选同色或异色。",
+      "clause": "chain-links",
+      "conclusion": "逐端点条件与宿主无向边集两两不交等价。检查各项实际子图的颜色及边数，恰好得到定义 1.1 的前三项要求。",
+      "definitions": "设 m 是 G 的边数。Fin m 的索引 i.val 从 0 到 m−1，对应论文的第 i.val+1 项。每项的顶点是宿主顶点子集的子类型，带上任选的简单邻接关系后给出 Kₙ 的子图。",
+      "dependencies": "用 Fin、集合子类型、Nat.card 和无向邻接。与上游的完全图 Subgraph 双向对应时保留顶点集合和邻接关系，在有限宿主上 Nat.card 与 Set.ncard 给出同一边数。",
+      "hypotheses": "逐项要求边数恰为 i.val+1。颜色等式查询宿主端点。若两条无向边相等，端点可按同一顺序配对。若原先的配对顺序相反，交换其中一项的两端并用邻接对称性，就得到逐端点相等的禁止条件。",
+      "nonvacuity": "把目标的六条边按任意顺序累加成六个抽象子图，将这六个图分别放到一个足够大的全同色完全宿主的互不相交顶点子集上，就得到具体链的这些数据。",
+      "quantifiers": "对给定 G 和固定宿主染色，存在一族宿主顶点子集和每个子集上的简单图。每项各选一种颜色。每对不同项都检验实际宿主边是否重合。",
+      "scope_and_credit": "冻结 README 第 15 行首句和 Target 第 10 至 17 行。Yoshida 第 1 页定义 1.1 陈述链的边数、单色和边集不交，文中归功于 Chartrand 与 Zhang。https://arxiv.org/pdf/2612.02508v2#page=1 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L23-L32",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "m = 6 时恰有五个连续项的嵌入要求。若使用只含边端点的链表示，可删去各中间项的孤立顶点。嵌入把有邻点的顶点映到有邻点的顶点，故限制后仍成立，且末项因同构于 G 已无孤立顶点。",
+      "clause": "chain-embeddings-and-terminal",
+      "conclusion": "邻接蕴含表达普通子图嵌入，允许像顶点之间多出边。最后一项与 G 同构，因而终项在宿主中的单色副本也见证普通强制。",
+      "definitions": "j.val = i.val + 1 精确选出连续项。前一项到后一项的单射只保持邻接。终项用顶点等价与邻接双向蕴含构成图同构。",
+      "dependencies": "用 Function.Embedding 表示单射，用 Equiv 和邻接等价表示末项图同构。与上游六边链对应时取 m = 5 作为 Fin.last 的参数，把 Fin (5+1) 与冻结索引类型按相同的自然数值对应。",
+      "hypotheses": "连续项的嵌入在两个抽象图之间自由选取，无须固定宿主标签。i.val + 1 = m 在 Fin m 中唯一指定最后一项。",
+      "nonvacuity": "固定同一目标的边顺序，取逐次累加的前缀子图。搬到宿主上的不同位置后，由抽象包含关系给出相邻项的嵌入，最后一项经该搬运与目标同构。",
+      "quantifiers": "对每对连续索引各存在一个顶点单射。终项条件存在索引 i 和顶点双射，使任意两终项顶点之间的邻接关系双向对应。",
+      "scope_and_credit": "冻结 README 第 15 行中段和 Target 第 18 至 21 行。两种嵌入要求与 Yoshida 第 1 页定义 1.1 及其后说明一致。https://arxiv.org/pdf/2612.02508v2#page=1 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L23-L32",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "全红或全蓝宿主也在全称量词内。宿主阶数小于七时，任何染色中的可用边数都不足以组成六边目标的链。",
+      "clause": "target-forcing",
+      "conclusion": "在函数染色与红边图之间任取一个方向转换，链存在性由子图、边集、颜色、嵌入和终项同构的逐项对应保留。因此对所有染色的强制量词适用于两种表示。",
+      "definitions": "YoshidaTargetForces 对同一个宿主染色调用 YoshidaRamseyChain，链的全部条件在该调用内同时成立。",
+      "dependencies": "同一组表示转换可用于上游 OrdinaryForces 与 TargetForces。类别间的阈值转移只需要在每个正阶数上保持强制谓词。",
+      "hypotheses": "G 的资格由主命题约束。对角无序对的颜色值不进入链的任何单色性检验，理由是被查询的点对都是宿主中一条边的不同端点。",
+      "nonvacuity": "对 v 个顶点的六边目标，大到足以强制单色 K₆ᵥ 的完全宿主支持一条链。在单色团中取六个各含 v 个顶点的块，放入目标的六个逐边前缀。相邻项经抽象包含嵌入，末项就是目标。",
+      "quantifiers": "固定 G 和 n 后，任给一个宿主染色都存在一条完整的 G-链。链及其各项颜色可以依该染色选取。",
+      "scope_and_credit": "冻结 README 第 15 行末句和 Target 第 23 至 24 行。来源为 Yoshida 第 1 页定义 1.1，固定上游把全称染色写为对红边图 R 的全称量化。https://arxiv.org/pdf/2612.02508v2#page=1 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L34-L40",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n = 0 在两处均排除。n = 1 虽属正阶，但本题目标至少有六个顶点且含边，两个谓词均不成立。",
+      "clause": "least-positive-orders",
+      "conclusion": "两处 IsLeast 精确指定 R(G) 和 TR(G)，前者及后者分别给出强制上界和排除所有较小正阶数的下界。在每个正阶数上证明谓词等价即可替换对应集合。若上游给出一个共同最小元，最小元的唯一性强制 r = t。",
+      "definitions": "在自然数序上，IsLeast 同时给出集合成员关系和对所有成员的下界。0 < n 同时出现在两个集合的定义里。",
+      "dependencies": "用 Nat 的良序和 IsLeast。Classification.lean 先由每个图的唯一分类行得到两种最小元，再提取该行阶数。",
+      "hypotheses": "两个集合固定同一个 G。普通集合按每种染色含有单色副本定义，目标集合按每种染色含有完整链定义。",
+      "nonvacuity": "足够大的宿主强制一个单色完全图，因而两个集合非空。固定上游对每个合格目标直接给出了同一个正阶数作为两个集合的成员及下界。",
+      "quantifiers": "r、t 分别属于各自的正阶强制集合。每个集合中的任意 n 都不小于相应的 r 或 t。",
+      "scope_and_credit": "冻结 README 第 13 行的普通数定义、第 15 行末句的目标数定义与 Target 第 29 至 30 行。论文第 1 页定义最小强制宿主阶数，固定 Trureturing 声明证明两者在本域内相等。https://arxiv.org/pdf/2612.02508v2#page=1 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "五顶点蝴蝶结的 9 与 10 是论文证明的背景例，因 v = 5 排除。相等的两个阶数从不满足这条严格比较。",
+      "clause": "strict-gap",
+      "conclusion": "上游定理对每个合格 G 给出共同的最小元 n。经强制集合的对应及最小元唯一性得到 r = n = t，和严格不等式矛盾。这证明原问题的数学答案为否。",
+      "definitions": "r 由前一式唯一确定为 R(G)，t 由后一式唯一确定为 TR(G)。r < t 即 TR(G) 严格大于 R(G)。",
+      "dependencies": "用末项单色性、自然数严格序和最小元唯一性。随附 Solution.lean 第 9 至 40 行在两条强制谓词等价的前提下实施该矛盾论证。",
+      "hypotheses": "任何目标链的末项都是普通单色副本，故目标强制蕴含普通强制，R(G) ≤ TR(G)。因此原文所说的反例或两数不等只能是这一方向的严格不等式。",
+      "nonvacuity": "六顶点及更大的合格图实际存在。严格差距在五顶点已出现，审查中的额外顶点数条件决定了这里要问的范围。",
+      "quantifiers": "对外层同一次存在量化中的 G、r 和 t，末项要求 r < t。",
+      "scope_and_credit": "冻结 README 第 5 行问句和 Target 第 31 行。提问归 Naoki Yoshida，覆盖本域的否定解答归固定 Trureturing census。https://arxiv.org/pdf/2612.02508v2#page=2 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L348-L354 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/Blueprint/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.md#L23-L39",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5bbbf544426841852ac2915ada9d435f3c7f1d4d5c17470d88bed96ef4a4ca51",
+  "repository": "lean4human/L4H-20261214-165132-A7A6-SixEdgeGraphsCanHaveATargetRamseyGap",
+  "reviewer_operation": "site-review-4fgbjbTWXEjLulfgnjFUt38cj9BUSrNUy_fVniimnkQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "管理审查坐标的 revision 为 1，sourceRevision 为 046089968a29ac7e0f7d753a63251fc7e93f22ce。review-envelope.json 的 HTTP 200 响应体与 review-context.json 一致，状态为 awaiting_review。registered-context.json 的题号为 L4H-20261214-165132-A7A6-SixEdgeGraphsCanHaveATargetRamseyGap。冻结 README 第 1、5、9、13 及 15 行的英文标题、题面、来源和假设与出版原稿及登记正文逐字一致。登记加有学科元数据，原稿的中文标题、陈述、出处和假设在登记中逐字保留。冻结 Target、业务 Target 及出版和登记中解码出的 Lean 字符串逐字节一致，含末尾换行。其 SHA-256 为 ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0，与管理坐标相符。\n\n论文首页署名 Naoki Yoshida，版本为 arXiv:2612.02508v2，日期为 2026 年 12 月 3 日。第 1 页引言与定义 1.1 给出有限无向简单图、无孤立顶点的目标、红蓝染色、两种强制数和完整链条件。第 2 页定理 1.2(2) 在五顶点六边的范围内确立蝴蝶结图的唯一性，随后第一段把同一边数的问题扩到顶点超过五。前文明确涵盖连通与非连通图，延伸问题没有连通性限制。第 2 页还由终项推出 TR(G) ≥ R(G)，故冻结版写成严格大于保留了原文的反例方向。该页定理 1.3 之后关于三乘三方格精确值的问句属于另一题。https://arxiv.org/pdf/2612.02508v2#page=1 https://arxiv.org/pdf/2612.02508v2#page=2 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/Problems/yoshida-six-edge-target-ramsey.md#L14-L40\n\n来源 PDF 与 identity.json 中的 SHA-256 相符。四件固定上游快照的 SHA-256 及题档的 Git blob 与该身份文件相符，六边图公式渲染件也绑定同一份出版请求摘要。登记的两条引用及 priorCredit 与出版原稿一致。open-as-of 在论文第二版提出问题的日期归功于 Yoshida。论文第 1 页将目标拉姆齐数变体归于 Chartrand 与 Zhang，第 2 页记载 Lecomte 对一般严格差距及有限极小性背景的贡献。这里的 prior-solution 指向固定提交 0ffae6c549020da0e5e8fe03875232eeb837a828 的 Trureturing 声明 ramsey_orders_agree。Blueprint 将该解答列为 repository-derived、refuted 和 std3，Golden/Frozen 的对应声明列出 Classical.choice、Quot.sound 与 propext。https://arxiv.org/pdf/2612.02508v2#page=1 https://arxiv.org/pdf/2612.02508v2#page=2 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/Blueprint/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.md#L23-L41\n\n固定 Classification.lean 把分类标签与 62 个阈值配对，由 rowProofs 取出对应行的双最小元证明，再沿图同构运输到任意合格图。与冻结定义对应时，将布尔染色转为真色边构成的红图，假色对应完全图中的补边，对角值可任意填补。普通副本经保边单射双向转换。链经宿主顶点子集与完全图子图的对应双向转换。六边条件允许以 Fin 6 重编号，把末项识别为 Fin.last 5。每项的基数、单色、连续嵌入与终项同构原样运输，宿主边不交等价于冻结的逐端点排除条件。故在每个正阶数上两组强制谓词数学等价，两种正阶强制集合分别相等。随附 Solution.lean 的 yoshida_six_edge_disproof_of_forcing_equivalences 以这两条等价为参数，把共同最小元代入得到 r = t。该实施件保留了等价前提，审查的结论是原题忠实性和证明路线的静态数学对应。https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey.lean#L23-L49 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L74-L90 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354\n\n格式与 Ateş 问题 7.3 实际接受的管理请求核对。new-dev-source-approval-2340 中该题的 review 响应为 HTTP 200，后续状态为 submitted，披露回执给出 accepted。指定 evidence.json 与该请求去掉 agentDisclosure 后的规范 JSON 摘要相同，均为 405dded0adc81f81c1a797872f40687ef5bed97524be42d0b475f2a70ddb5584。本证据采用相同的双语纯文字 reading、逐字证据对和 review_scope。总体审计为 supported，逐条审计为 matches。",
+  "source_digest": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
+  "target_id": "proposition"
+}

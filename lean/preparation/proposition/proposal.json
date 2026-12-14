@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Does there exist a graph $G$ with no isolated vertices, exactly six edges and more than five vertices for which $\\operatorname{TR}(G)>R(G)$? The question includes both connected and disconnected graphs.",
+      "id": "target-graph-domain",
+      "lean_fragment": "  ∃ (v : Nat) (G : SimpleGraph (Fin v)) (r t : Nat),\n    5 < v ∧ G.support = Set.univ ∧ Nat.card G.edgeSet = 6 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All graphs are finite, simple and undirected. Let $K_n$ be the complete graph on $n$ vertices. A red–blue colouring assigns one of two colours to each edge of $K_n$. The ordinary diagonal Ramsey number $R(G)$ is the least positive $n$ such that every such colouring contains a monochromatic copy of $G$.",
+      "id": "ordinary-forcing",
+      "lean_fragment": "def YoshidaOrdinaryForces {V : Type} (G : SimpleGraph V) (n : Nat) : Prop :=\n  ∀ color : Sym2 (Fin n) → Bool,\n    ∃ (f : V ↪ Fin n) (b : Bool),\n      ∀ x y : V, G.Adj x y → color s(f x, f y) = b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an isolate-free target $G$ with $m=|E(G)|\\ge 1$, a Ramsey chain consists of monochromatic subgraphs $G_1,\\ldots,G_m$ of $K_n$ with pairwise disjoint edge sets and $|E(G_i)|=i$.",
+      "id": "chain-links",
+      "lean_fragment": "def YoshidaRamseyChain {V : Type} {n : Nat} (G : SimpleGraph V)\n    (color : Sym2 (Fin n) → Bool) : Prop :=\n  ∃ (verts : Fin (Nat.card G.edgeSet) → Set (Fin n))\n    (link : (i : Fin (Nat.card G.edgeSet)) → SimpleGraph (verts i)),\n    (∀ i, Nat.card (link i).edgeSet = i.val + 1) ∧\n    (∀ i, ∃ b : Bool, ∀ x y : verts i, (link i).Adj x y → color s(x.val, y.val) = b) ∧\n    (∀ i j, i ≠ j → ∀ (x y : verts i) (u v : verts j),\n      x.val = u.val → y.val = v.val → (link i).Adj x y → ¬ (link j).Adj u v) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $1\\le i<m$, the abstract graph $G_i$ embeds as an ordinary subgraph of $G_{i+1}$, so the embedding need not preserve nonedges. The terminal link $G_m$ is isomorphic to $G$. Links may share vertices and their colours may differ.",
+      "id": "chain-embeddings-and-terminal",
+      "lean_fragment": "    (∀ i j, j.val = i.val + 1 →\n      ∃ f : verts i ↪ verts j, ∀ x y, (link i).Adj x y → (link j).Adj (f x) (f y)) ∧\n    (∃ i, i.val + 1 = Nat.card G.edgeSet ∧\n      ∃ f : verts i ≃ V, ∀ x y, (link i).Adj x y ↔ G.Adj (f x) (f y))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The target Ramsey number $\\operatorname{TR}(G)$ is the least positive $n$ such that every red–blue colouring of $K_n$ contains such a chain.",
+      "id": "target-forcing",
+      "lean_fragment": "def YoshidaTargetForces {V : Type} (G : SimpleGraph V) (n : Nat) : Prop :=\n  ∀ color : Sym2 (Fin n) → Bool, YoshidaRamseyChain G color",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The ordinary diagonal Ramsey number $R(G)$ is the least positive $n$ such that every such colouring contains a monochromatic copy of $G$.",
+      "id": "least-positive-orders",
+      "lean_fragment": "    IsLeast {n : Nat | 0 < n ∧ YoshidaOrdinaryForces G n} r ∧\n    IsLeast {n : Nat | 0 < n ∧ YoshidaTargetForces G n} t ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does there exist a graph $G$ with no isolated vertices, exactly six edges and more than five vertices for which $\\operatorname{TR}(G)>R(G)$?",
+      "id": "strict-gap",
+      "lean_fragment": "    r < t",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-046089968a29ac7e0f7d753a63251fc7e93f22ce",
+  "reading": {
+    "en": {
+      "contribution": "The registered statement expresses Yoshida’s question as the existence of an isolate-free six-edge graph with more than five vertices and two least positive forcing orders in strict inequality. It includes connected and disconnected targets and the full Ramsey chain conditions.",
+      "credit": "Chartrand and Zhang introduced target Ramsey numbers. Naoki Yoshida proved the bowtie result and posed the six-edge question for larger vertex counts. Trureturing classified the eligible graphs into sixty-two isomorphism classes and proved equality of the two Ramsey numbers in every class.",
+      "motivation": "The bowtie has six edges and is the unique five-vertex graph with six edges whose target Ramsey number exceeds its ordinary Ramsey number. The question asks whether the same gap can occur at the minimum edge count on any larger graph.",
+      "statement": "Does there exist a graph $G$ with no isolated vertices, exactly six edges and more than five vertices for which $\\operatorname{TR}(G)>R(G)$? The question includes both connected and disconnected graphs.",
+      "title": "Can a six-edge graph on more than five vertices have a target Ramsey gap?"
+    },
+    "zh": {
+      "contribution": "登记命题把原题写成存在量化，要求一个无孤立顶点、恰有六条边且顶点数超过五的图，其两个最小正强制阶数严格不等。命题覆盖连通图和非连通图，并保留拉姆齐链的全部条件。",
+      "credit": "Chartrand 和 Zhang 引入目标拉姆齐数。Naoki Yoshida 证明蝴蝶结图的结论，并提出顶点数更多的六边图问题。Trureturing 将合格图划分为六十二个同构类，并证明每类的两种拉姆齐数相等。",
+      "motivation": "蝴蝶结图有六条边，而且在五个顶点六条边的图中，只有它的目标拉姆齐数超过普通拉姆齐数。原题追问在这一最小边数下，顶点更多的图是否也能出现严格差距。",
+      "statement": "是否存在一个无孤立顶点、恰有六条边且顶点数超过五的图 $G$，使得 $\\operatorname{TR}(G)>R(G)$？连通图和非连通图均在讨论范围内。",
+      "title": "超过五个顶点的六边图能否具有目标拉姆齐数差距？"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-165132-A7A6-SixEdgeGraphsCanHaveATargetRamseyGap",
+  "review_scope": {
+    "boundary_cases": "顶点数范围为六至十二。下端包含六顶点图，上端只含六条独立边组成的图。五顶点蝴蝶结是题目的来源背景。正宿主阶数的条件排除零阶，六项链的 21 条边还隐含宿主至少有七个顶点。",
+    "correspondence": {
+      "conclusion": "原题询问是否存在这样的 G 使 TR(G) > R(G)。冻结 Target 以同一个图上的两个最小正阶数及 r < t 陈述这个存在问题。",
+      "correspondence": "Fin v 容纳所有 v 顶点图的重标号，support 检测每个顶点有邻点，edgeSet 计无向边。宿主上的无序对布尔函数通过限制或补齐对角值与普通边染色对应。链的五项约束给出大小、单色、边集不交、相邻嵌入和末项同构。原文第 2 页从末项得到 TR(G) ≥ R(G)，故原文的反例等价于冻结陈述的严格差距。https://arxiv.org/pdf/2612.02508v2#page=2",
+      "definitions": "普通数是使每种红蓝边染色都有单色副本的最小正宿主阶数。目标数把副本换成一条链，依次含一条至目标边数的边，逐项单色，宿主边集两两不交，连续抽象项之间有普通子图嵌入，末项与目标同构。",
+      "hypotheses": "目标图有限、简单、无向，无孤立顶点，恰有六条边且顶点数超过五。连通图和非连通图均可作为候选。对每个候选宿主，强制条件遍历其所有红蓝边染色。",
+      "reviewer": "site-review-4fgbjbTWXEjLulfgnjFUt38cj9BUSrNUy_fVniimnkQ",
+      "scope": "冻结 README 题目区及 Target 全部定义是逐字证据。来源核对覆盖论文第二版第 1 至 2 页、登记和出版原稿。证明归功以固定 Trureturing 分类、Blueprint 和现有实施件的静态核对为据。https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354 https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/Blueprint/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.md#L23-L41",
+      "source_statement": "Naoki Yoshida 的论文第二版第 2 页定理 1.2 后第一段写道 “Part (2) leaves open whether there are six-edge counterexamples on more than five vertices.” 其上下文沿用第 1 页对无孤立顶点目标和拉姆齐链的约定。https://arxiv.org/pdf/2612.02508v2#page=1 https://arxiv.org/pdf/2612.02508v2#page=2"
+    },
+    "dependencies": "冻结 Target 使用 Mathlib 的 SimpleGraph、Sym2、Nat.card、Fin 和 IsLeast。固定 Trureturing 对 62 个同构类证明了各自的共同阈值。随附 Solution.lean 固定该提交，并把普通和目标强制谓词的两条等价作为显式参数。https://github.com/the-omega-institute/trureturing/blob/0ffae6c549020da0e5e8fe03875232eeb837a828/D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetCensus/Classification.lean#L333-L354",
+    "domains": "目标图可重标为 Fin v 上的 SimpleGraph。宿主是 Fin n 上的完全图，对边着两色。各链项以宿主顶点的子类型和其简单邻接表示，嵌入在抽象链项之间。",
+    "nonvacuity": "P₇ 和 6K₂ 见证连通及非连通候选域均非空。普通有限拉姆齐定理强制一个足够大的单色团，团内可在互不相交的顶点块放置目标图的逐边前缀，从而给出链。两个最小正阶数都有定义。",
+    "preparer": "site-publication-046089968a29ac7e0f7d753a63251fc7e93f22ce",
+    "reviewer": "site-review-4fgbjbTWXEjLulfgnjFUt38cj9BUSrNUy_fVniimnkQ",
+    "source_sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
+    "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Naoki Yoshida"
+    ],
+    "locator": "Page two, first paragraph after Theorem One dot Two. The definitions are on page one. 第2页定理一点二之后的第一段。定义见第1页。",
+    "path": "README.md",
+    "prior_credit": "Yoshida proved that the bowtie is the unique counterexample on five vertices with six edges. Trureturing later classified the sixty-two eligible isomorphism classes and proved that the two forcing orders coincide in each class. Yoshida 证明蝴蝶结图是五个顶点六条边这一范围内唯一的反例。Trureturing 随后划分了本题范围内的六十二个同构类，并证明每一类的两种强制阶数相等。",
+    "revision": "046089968a29ac7e0f7d753a63251fc7e93f22ce",
+    "sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38"
+  },
+  "source_digest": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38",
+  "sources": {
+    "README.md": {
+      "sha256": "a8d549b9f898ff6b1f13c753760d0a7856007787b495c7e7fb7b84a358e4fb38"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Sym2\n\ndef YoshidaOrdinaryForces {V : Type} (G : SimpleGraph V) (n : Nat) : Prop :=\n  ∀ color : Sym2 (Fin n) → Bool,\n    ∃ (f : V ↪ Fin n) (b : Bool),\n      ∀ x y : V, G.Adj x y → color s(f x, f y) = b\n\ndef YoshidaRamseyChain {V : Type} {n : Nat} (G : SimpleGraph V)\n    (color : Sym2 (Fin n) → Bool) : Prop :=\n  ∃ (verts : Fin (Nat.card G.edgeSet) → Set (Fin n))\n    (link : (i : Fin (Nat.card G.edgeSet)) → SimpleGraph (verts i)),\n    (∀ i, Nat.card (link i).edgeSet = i.val + 1) ∧\n    (∀ i, ∃ b : Bool, ∀ x y : verts i, (link i).Adj x y → color s(x.val, y.val) = b) ∧\n    (∀ i j, i ≠ j → ∀ (x y : verts i) (u v : verts j),\n      x.val = u.val → y.val = v.val → (link i).Adj x y → ¬ (link j).Adj u v) ∧\n    (∀ i j, j.val = i.val + 1 →\n      ∃ f : verts i ↪ verts j, ∀ x y, (link i).Adj x y → (link j).Adj (f x) (f y)) ∧\n    (∃ i, i.val + 1 = Nat.card G.edgeSet ∧\n      ∃ f : verts i ≃ V, ∀ x y, (link i).Adj x y ↔ G.Adj (f x) (f y))\n\ndef YoshidaTargetForces {V : Type} (G : SimpleGraph V) (n : Nat) : Prop :=\n  ∀ color : Sym2 (Fin n) → Bool, YoshidaRamseyChain G color\n\ndef wishpool_target_prop : Prop :=\n  ∃ (v : Nat) (G : SimpleGraph (Fin v)) (r t : Nat),\n    5 < v ∧ G.support = Set.univ ∧ Nat.card G.edgeSet = 6 ∧\n    IsLeast {n : Nat | 0 < n ∧ YoshidaOrdinaryForces G n} r ∧\n    IsLeast {n : Nat | 0 < n ∧ YoshidaTargetForces G n} t ∧\n    r < t\n",
+    "state": "preparing",
+    "target_digest": "ed9bc2ffb9b76ab58753f4a79a1b965755149462f7daa59142030c112625bfe0"
+  },
+  "target_id": "proposition"
+}
