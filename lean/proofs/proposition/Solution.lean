@@ -1,6 +1,7 @@
 -- trureturing-ref: 0ffae6c549020da0e5e8fe03875232eeb837a828
 import Target
 import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
+import Batteries.Tactic.OpenPrivate
 
 private def yoshidaGraphOfColor {n : Nat} (color : Sym2 (Fin n) → Bool) : SimpleGraph (Fin n) where
   Adj x y := x ≠ y ∧ color (Sym2.mk x y) = true
@@ -47,32 +48,6 @@ private def yoshidaCopyOfEmbedding {U V : Type} {G : SimpleGraph U} {H : SimpleG
     exact hf x y h⟩
   injective' := f.injective
 
-private theorem yoshidaOrdinaryForces_iff {V : Type} (G : SimpleGraph V) (n : Nat) :
-    YoshidaOrdinaryForces G n ↔
-      D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.OrdinaryForces G n := by
-  constructor
-  · intro h R
-    obtain ⟨color, hcolor⟩ := yoshidaExistsColorOfGraph R
-    obtain ⟨f, b, hf⟩ := h color
-    rw [← hcolor]
-    refine ⟨b, ⟨yoshidaCopyOfEmbedding f (fun x y hxy => ?_)⟩⟩
-    have hne : f x ≠ f y := fun eq => hxy.ne (f.injective eq)
-    cases b <;> exact (yoshidaColorGraph_adj color _ hne).mpr (hf x y hxy)
-  · intro h color
-    obtain ⟨b, ⟨f⟩⟩ := h (yoshidaGraphOfColor color)
-    refine ⟨f.toEmbedding, b, fun x y hxy => ?_⟩
-    have hadj := f.toHom.map_adj hxy
-    cases b <;> exact (yoshidaColorGraph_adj color _ hadj.ne).mp hadj
-
-/-- A link on a host vertex subset gives a copy in the complete host. -/
-private def yoshidaIncludeLink {n : Nat} {verts : Set (Fin n)} (link : SimpleGraph verts) :
-    SimpleGraph.Copy link (⊤ : SimpleGraph (Fin n)) :=
-  yoshidaCopyOfEmbedding ⟨Subtype.val, fun _ _ h => Subtype.ext h⟩ (by
-    intro x y h
-    change x.val ≠ y.val
-    exact fun eq => h.ne (Subtype.ext eq))
-
-/-- Forgetting the endpoint membership proofs identifies the two edge sets. -/
 private theorem yoshidaSubgraphCoeEdgeCount {V : Type} {H : SimpleGraph V} (L : H.Subgraph) :
     Nat.card L.coe.edgeSet = L.edgeSet.ncard := by
   let forget : L.verts → V := Subtype.val
@@ -92,93 +67,96 @@ private theorem yoshidaSubgraphCoeEdgeCount {V : Type} {H : SimpleGraph V} (L : 
       exact ⟨Sym2.mk u v, hxy, rfl⟩
   rw [Nat.card_coe_set_eq, ← himage, Set.ncard_image_of_injective _ (Sym2.map.injective hinj)]
 
-private theorem yoshidaRamseyChain_iff {V : Type} {n : Nat} (G : SimpleGraph V)
-    (color : Sym2 (Fin n) → Bool) :
-    YoshidaRamseyChain G color ↔
-      D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.HasRamseyChain
-        (yoshidaGraphOfColor color) G := by
-  constructor
-  · rintro ⟨verts, link, hsize, hmono, hdis, hsub, last, hlast, e, he⟩
-    let index : Fin (last.val + 1) → Fin (Nat.card G.edgeSet) := Fin.cast hlast
-    let copies (i : Fin (last.val + 1)) := yoshidaIncludeLink (link (index i))
-    let links (i : Fin (last.val + 1)) := (copies i).toSubgraph
-    refine ⟨last.val, links, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simpa only [Nat.card_coe_set_eq] using hlast
-    · intro i
-      change (copies i).toSubgraph.edgeSet.ncard = i.val + 1
-      rw [D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.copy_edgeCount]
-      have hIndexVal : (index i).val = i.val := rfl
-      calc
-        (link (index i)).edgeSet.ncard = Nat.card (link (index i)).edgeSet :=
-          (Nat.card_coe_set_eq _).symm
-        _ = (index i).val + 1 := hsize (index i)
-        _ = i.val + 1 := congrArg (fun k : Nat => k + 1) hIndexVal
-    · intro i
-      obtain ⟨b, hb⟩ := hmono (index i)
-      refine ⟨b, ?_⟩
-      rintro _ _ ⟨a, c, hac, rfl, rfl⟩
-      have hne : a.val ≠ c.val := fun eq => hac.ne (Subtype.ext eq)
-      cases b <;> exact (yoshidaColorGraph_adj color _ hne).mpr (hb a c hac)
-    · intro i j hij
-      have hindex : index i ≠ index j := fun h => hij (Fin.cast_injective hlast h)
-      apply Set.disjoint_left.mpr
-      intro edge
-      obtain ⟨x, y⟩ := edge
-      rintro ⟨a, b, hab, hax, hby⟩ ⟨c, d, hcd, hcx, hdy⟩
-      exact hdis (index i) (index j) hindex a b c d
-        (hax.trans hcx.symm) (hby.trans hdy.symm) hab hcd
-    · intro i j hij
-      obtain ⟨f, hf⟩ := hsub (index i) (index j) hij.symm
-      exact ⟨(copies j).isoToSubgraph.toCopy.comp
-        ((yoshidaCopyOfEmbedding f hf).comp (copies i).isoToSubgraph.symm.toCopy)⟩
-    · have hindex : index (Fin.last last.val) = last := Fin.ext rfl
-      have terminal : SimpleGraph.Iso (link (index (Fin.last last.val))) G := by
-        rw [hindex]
-        exact ⟨e, fun {x y} => (he x y).symm⟩
-      exact ⟨(copies (Fin.last last.val)).isoToSubgraph.symm.trans terminal⟩
-  · rintro ⟨m, links, hcount, hsize, hmono, hdis, hsub, ⟨e⟩⟩
-    have hlength : m + 1 = Nat.card G.edgeSet := by
-      simpa only [Nat.card_coe_set_eq] using hcount
-    let index : Fin (Nat.card G.edgeSet) → Fin (m + 1) := Fin.cast hlength.symm
-    refine ⟨fun i => (links (index i)).verts, fun i => (links (index i)).coe,
-      ?_, ?_, ?_, ?_, ?_⟩
-    · intro i
-      exact (yoshidaSubgraphCoeEdgeCount (links (index i))).trans (hsize (index i))
-    · intro i
-      obtain ⟨b, hb⟩ := hmono (index i)
-      refine ⟨b, fun a c hac => ?_⟩
-      have hLink : (links (index i)).spanningCoe.Adj a.val c.val := hac
-      have hColor := hb hLink
-      cases b <;> exact (yoshidaColorGraph_adj color _ hColor.ne).mp hColor
-    · intro i j hij a b c d hac hbd hab hcd
-      have hindex : index i ≠ index j := fun h => hij (Fin.cast_injective hlength.symm h)
-      let edge : Sym2 (Fin n) := Sym2.mk a.val b.val
-      have hLeft : edge ∈ (links (index i)).edgeSet := hab
-      have hRight : edge ∈ (links (index j)).edgeSet := by
-        change (links (index j)).Adj a.val b.val
-        rw [hac, hbd]
-        exact hcd
-      exact Set.disjoint_left.mp (hdis (index i) (index j) hindex) hLeft hRight
-    · intro i j hij
-      obtain ⟨f⟩ := hsub (index i) (index j) hij.symm
-      exact ⟨f.toEmbedding, fun _ _ h => f.toHom.map_adj h⟩
-    · let last := Fin.cast hlength (Fin.last m)
-      have hindex : index last = Fin.last m := Fin.ext rfl
-      have terminal : SimpleGraph.Iso (links (index last)).coe G := by
-        rw [hindex]
-        exact e
-      exact ⟨last, hlength, terminal.toEquiv, fun _ _ => terminal.map_rel_iff.symm⟩
+private theorem yoshidaOrdinaryForces_toUpstream {V : Type} (G : SimpleGraph V) (n : Nat) :
+    YoshidaOrdinaryForces G n →
+      D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.OrdinaryForces G n := by
+  intro h R
+  obtain ⟨color, hcolor⟩ := yoshidaExistsColorOfGraph R
+  obtain ⟨f, b, hf⟩ := h color
+  rw [← hcolor]
+  refine ⟨b, ⟨yoshidaCopyOfEmbedding f (fun x y hxy => ?_)⟩⟩
+  have hne : f x ≠ f y := fun eq => hxy.ne (f.injective eq)
+  cases b <;> exact (yoshidaColorGraph_adj color _ hne).mpr (hf x y hxy)
 
-private theorem yoshidaTargetForces_iff {V : Type} (G : SimpleGraph V) (n : Nat) :
-    YoshidaTargetForces G n ↔
-      D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.TargetForces G n := by
-  constructor
-  · intro h R
-    obtain ⟨color, hcolor⟩ := yoshidaExistsColorOfGraph R
-    rw [← hcolor]
-    exact (yoshidaRamseyChain_iff G color).mp (h color)
-  · intro h color
-    exact (yoshidaRamseyChain_iff G color).mpr (h (yoshidaGraphOfColor color))
+private theorem yoshidaRamseyChain_ofUpstream {V : Type} {n : Nat} (G : SimpleGraph V)
+    (color : Sym2 (Fin n) → Bool) :
+    D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.HasRamseyChain
+        (yoshidaGraphOfColor color) G →
+      YoshidaRamseyChain G color := by
+  rintro ⟨m, links, hcount, hsize, hmono, hdis, hsub, ⟨e⟩⟩
+  have hlength : m + 1 = Nat.card G.edgeSet := by
+    simpa only [Nat.card_coe_set_eq] using hcount
+  let index : Fin (Nat.card G.edgeSet) → Fin (m + 1) := Fin.cast hlength.symm
+  refine ⟨fun i => (links (index i)).verts, fun i => (links (index i)).coe,
+      ?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    exact (yoshidaSubgraphCoeEdgeCount (links (index i))).trans (hsize (index i))
+  · intro i
+    obtain ⟨b, hb⟩ := hmono (index i)
+    refine ⟨b, fun a c hac => ?_⟩
+    have hLink : (links (index i)).spanningCoe.Adj a.val c.val := hac
+    have hColor := hb hLink
+    cases b <;> exact (yoshidaColorGraph_adj color _ hColor.ne).mp hColor
+  · intro i j hij a b c d hac hbd hab hcd
+    have hindex : index i ≠ index j := fun h => hij (Fin.cast_injective hlength.symm h)
+    let edge : Sym2 (Fin n) := Sym2.mk a.val b.val
+    have hLeft : edge ∈ (links (index i)).edgeSet := hab
+    have hRight : edge ∈ (links (index j)).edgeSet := by
+      change (links (index j)).Adj a.val b.val
+      rw [hac, hbd]
+      exact hcd
+    exact Set.disjoint_left.mp (hdis (index i) (index j) hindex) hLeft hRight
+  · intro i j hij
+    obtain ⟨f⟩ := hsub (index i) (index j) hij.symm
+    exact ⟨f.toEmbedding, fun _ _ h => f.toHom.map_adj h⟩
+  · let last := Fin.cast hlength (Fin.last m)
+    have hindex : index last = Fin.last m := Fin.ext rfl
+    have terminal : SimpleGraph.Iso (links (index last)).coe G := by
+      rw [hindex]
+      exact e
+    exact ⟨last, hlength, terminal.toEquiv, fun _ _ => terminal.map_rel_iff.symm⟩
+
+private theorem yoshidaTargetForces_ofUpstream {V : Type} (G : SimpleGraph V) (n : Nat)
+    (h : D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.TargetForces G n) :
+    YoshidaTargetForces G n := by
+  intro color
+  exact yoshidaRamseyChain_ofUpstream G color (h (yoshidaGraphOfColor color))
+
+private theorem yoshidaTargetForces_ordinary {V : Type} (G : SimpleGraph V) (n : Nat)
+    (h : YoshidaTargetForces G n) : YoshidaOrdinaryForces G n := by
+  intro color
+  obtain ⟨verts, link, _, hmono, _, _, last, _, e, he⟩ := h color
+  obtain ⟨b, hb⟩ := hmono last
+  let f : V ↪ Fin n :=
+    ⟨fun x => (e.symm x).val, by
+      intro x y hxy
+      apply e.symm.injective
+      exact Subtype.ext hxy⟩
+  refine ⟨f, b, ?_⟩
+  intro x y hxy
+  have hlink : (link last).Adj (e.symm x) (e.symm y) :=
+    (he (e.symm x) (e.symm y)).mpr (by simpa using hxy)
+  simpa [f] using hb (e.symm x) (e.symm y) hlink
+
+open D5.S3.Combinatorics.Graph.Coloring
+open D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus
+open D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey (OrdinaryForces TargetForces)
+
+open private
+  D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.rowProofs
+  D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.table_labels
+  from D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.Classification
+
+private theorem yoshidaCommonLeastOrder {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (hs : G.support = Set.univ) (he : Nat.card G.edgeSet = 6) (hv : 5 < Fintype.card V) :
+    ∃ n, IsLeast {m | 0 < m ∧ OrdinaryForces G m} n ∧
+      IsLeast {m | 0 < m ∧ TargetForces G m} n := by
+  obtain ⟨label, hl, ⟨e⟩⟩ := (six_edge_target_census_iff G).mp ⟨hs, he, hv⟩
+  rw [← D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.table_labels] at hl
+  obtain ⟨row, hr, rfl⟩ := List.mem_map.mp hl
+  have exactRow := List.forall₂_zip
+    D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.rowProofs hr
+  exact ⟨row.2, YoshidaEight.exact_congr e.symm exactRow⟩
 
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro counterexample
@@ -186,19 +164,17 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
   rcases counterexample with ⟨v, G, r, t, hv, hs, he, hr, ht, hlt⟩
   have hCard : 5 < Fintype.card (Fin v) := by simpa using hv
   obtain ⟨n, hOrdinary, hTarget⟩ :=
-    D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus.ramsey_orders_agree G hs he hCard
-  have ordinaryOrders :
-      {k : Nat | 0 < k ∧ YoshidaOrdinaryForces G k} =
-        {k : Nat | 0 < k ∧
-          D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.OrdinaryForces G k} :=
-    Set.ext fun k => and_congr Iff.rfl (yoshidaOrdinaryForces_iff G k)
-  have targetOrders :
-      {k : Nat | 0 < k ∧ YoshidaTargetForces G k} =
-        {k : Nat | 0 < k ∧
-          D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.TargetForces G k} :=
-    Set.ext fun k => and_congr Iff.rfl (yoshidaTargetForces_iff G k)
-  rw [ordinaryOrders] at hr
-  rw [targetOrders] at ht
-  have hrn : r = n := le_antisymm (hr.2 hOrdinary.1) (hOrdinary.2 hr.1)
-  have hnt : n = t := le_antisymm (hTarget.2 ht.1) (ht.2 hTarget.1)
-  exact (ne_of_lt hlt) (hrn.trans hnt)
+    yoshidaCommonLeastOrder G hs he hCard
+  have ordinaryAtR :
+      D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey.OrdinaryForces G r :=
+    yoshidaOrdinaryForces_toUpstream G r hr.1.2
+  have targetAtN : YoshidaTargetForces G n :=
+    yoshidaTargetForces_ofUpstream G n hTarget.1.2
+  have rLeT : r ≤ t :=
+    hr.2 ⟨ht.1.1, yoshidaTargetForces_ordinary G t ht.1.2⟩
+  have tLeN : t ≤ n :=
+    ht.2 ⟨hTarget.1.1, targetAtN⟩
+  have nLeR : n ≤ r :=
+    hOrdinary.2 ⟨hr.1.1, ordinaryAtR⟩
+  exact (ne_of_lt hlt) (le_antisymm rLeT (tLeN.trans nLeR))
+
