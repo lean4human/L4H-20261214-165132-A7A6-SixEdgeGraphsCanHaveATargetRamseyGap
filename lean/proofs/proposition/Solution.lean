@@ -122,22 +122,6 @@ private theorem yoshidaTargetForces_ofUpstream {V : Type} (G : SimpleGraph V) (n
   intro color
   exact yoshidaRamseyChain_ofUpstream G color (h (yoshidaGraphOfColor color))
 
-private theorem yoshidaTargetForces_ordinary {V : Type} (G : SimpleGraph V) (n : Nat)
-    (h : YoshidaTargetForces G n) : YoshidaOrdinaryForces G n := by
-  intro color
-  obtain ⟨verts, link, _, hmono, _, _, last, _, e, he⟩ := h color
-  obtain ⟨b, hb⟩ := hmono last
-  let f : V ↪ Fin n :=
-    ⟨fun x => (e.symm x).val, by
-      intro x y hxy
-      apply e.symm.injective
-      exact Subtype.ext hxy⟩
-  refine ⟨f, b, ?_⟩
-  intro x y hxy
-  have hlink : (link last).Adj (e.symm x) (e.symm y) :=
-    (he (e.symm x) (e.symm y)).mpr (by simpa using hxy)
-  simpa [f] using hb (e.symm x) (e.symm y) hlink
-
 open D5.S3.Combinatorics.Graph.Coloring
 open D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetCensus
 open D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey (OrdinaryForces TargetForces)
@@ -170,11 +154,9 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
     yoshidaOrdinaryForces_toUpstream G r hr.1.2
   have targetAtN : YoshidaTargetForces G n :=
     yoshidaTargetForces_ofUpstream G n hTarget.1.2
-  have rLeT : r ≤ t :=
-    hr.2 ⟨ht.1.1, yoshidaTargetForces_ordinary G t ht.1.2⟩
   have tLeN : t ≤ n :=
     ht.2 ⟨hTarget.1.1, targetAtN⟩
   have nLeR : n ≤ r :=
     hOrdinary.2 ⟨hr.1.1, ordinaryAtR⟩
-  exact (ne_of_lt hlt) (le_antisymm rLeT (tLeN.trans nLeR))
+  exact (not_le_of_gt hlt) (tLeN.trans nLeR)
 
